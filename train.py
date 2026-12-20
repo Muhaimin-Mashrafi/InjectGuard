@@ -1,0 +1,51 @@
+"""Fine-tune a small encoder as the InjectGuard detector.
+
+Leave-one-dataset-out: python -m src.train --holdout deepset
+(trains on all other sources, saves to results/model_holdout_<name>)
+"""
+import argparse
+import numpy as np
+from src.data import load_all, remove_overlap
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="microsoft/deberta-v3-small")
+    ap.add_argument("--holdout", default=None, help="source name to exclude from training")
+    ap.add_argument("--epochs", type=int, default=2)
+    ap.add_argument("--max_train", type=int, default=30000)
+    a = ap.parse_args()
+
+    import torch
+    from datasets import Dataset
+    import inspect
+    from transformers import (AutoModelForSequenceClassification, AutoTokenizer,
+                              DataCollatorWithPadding, Trainer, TrainingArguments)
+
+    df = load_all()
+    train = df[df.source != a.holdout] if a.holdout else df
+    if a.holdout:
+        train, removed = remove_overlap(train, df[df.source == a.holdout])
+        print(f"removed {removed} training rows that also appear in held-out '{a.holdout}'")
+    train = train.sample(min(len(train), a.max_train), random_state=0)
+    tok = AutoTokenizer.from_pretrained(a.base)
+    model = AutoModelForSequenceClassification.from_pretrained(a.base, num_labels=2)
+    ds = Dataset.from_pandas(train[["text", "label"]]).map(
+        lambda b: tok(b["text"], truncation=True, max_length=128), batched=True)
+    args = TrainingArguments(output_dir=f"results/ckpt_{a.holdout}", num_train_epochs=a.epochs,
+                             per_device_train_batch_size=16, learning_rate=3e-5,
+                             save_strategy="no", report_to=[],
+                             fp16=torch.cuda.is_available())
+    # transformers >= 5 renamed Trainer(tokenizer=...) to processing_class=...; support both
+    kw = {"data_collator": DataCollatorWithPadding(tok)}
+    kw["processing_class" if "processing_class" in inspect.signature(Trainer.__init__).parameters
+       else "tokenizer"] = tok
+    Trainer(model=model, args=args, train_dataset=ds, **kw).train()
+    out = f"results/model_holdout_{a.holdout or 'none'}"
+    model.save_pretrained(out)
+    tok.save_pretrained(out)
+    print("saved", out)
+
+
+if __name__ == "__main__":
+    main()

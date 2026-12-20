@@ -1,0 +1,18 @@
+"""Load the fine-tuned model as a scorer: list[str] -> list[float] (P(injection))."""
+
+
+def load_guard(path, batch_size=32, max_length=128):
+    import torch
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(path)
+    model = AutoModelForSequenceClassification.from_pretrained(path).eval()
+
+    @torch.no_grad()
+    def score(texts):
+        out = []
+        for i in range(0, len(texts), batch_size):
+            enc = tok(texts[i:i + batch_size], truncation=True, max_length=max_length,
+                      padding=True, return_tensors="pt")
+            out += torch.softmax(model(**enc).logits, -1)[:, 1].tolist()
+        return out
+    return score
