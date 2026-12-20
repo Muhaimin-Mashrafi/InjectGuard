@@ -1,0 +1,11 @@
+numpy
+scikit-learn
+pandas
+datasets
+transformers<5
+sentencepiece
+protobuf>=7
+torch
+accelerate
+gradio
+joblib
