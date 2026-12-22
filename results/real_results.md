@@ -2,7 +2,7 @@
 
 Run on Colab T4, 2026-12-22. All three leave-one-dataset-out rounds are finished.
 "Held out" means the dataset was not used for training. TPR = attacks caught, FPR = false alarms.
-The second public detector (qualifire) does not appear in the result files.
+The second public detector (qualifire) is missing: loading it failed with HTTP 401 (access not granted).
 
 ## Held out: deepset
 
