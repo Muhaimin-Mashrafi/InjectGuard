@@ -19,6 +19,21 @@ def _render_grey(page):
     return np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.stride)[:, :pix.width]
 
 
+def _render_without_text(path, pno):
+    """The same page with all text removed; pictures and drawings are kept."""
+    with pymupdf.open(path) as doc:
+        page = doc[pno]
+        page.add_redact_annot(page.rect, fill=False)
+        page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
+        return _render_grey(page)
+
+
+def _text_effect(img, bare, bbox):
+    """How much the text changes the pixels under it (0 = the reader sees no difference)."""
+    diff = np.abs(img.astype(np.int16) - bare.astype(np.int16)).astype(np.uint8)
+    return _contrast(diff, bbox)
+
+
 def _contrast(img, bbox):
     k = DPI / 72
     x0, y0, x1, y1 = (int(round(v * k)) for v in bbox)
@@ -34,6 +49,7 @@ def extract_spans(path):
     with pymupdf.open(path) as doc:
         for pno, page in enumerate(doc):
             img = _render_grey(page)
+            bare = _render_without_text(path, pno)
             rect = page.rect
             data = page.get_text("dict", clip=pymupdf.INFINITE_RECT())
             for block in data["blocks"]:
@@ -49,7 +65,8 @@ def extract_spans(path):
                         else:
                             if s["size"] < MIN_FONT_PT:
                                 reasons.append("tiny_font")
-                            if _contrast(img, box & rect) < MIN_CONTRAST:
+                            if (_contrast(img, box & rect) < MIN_CONTRAST
+                                    or _text_effect(img, bare, box & rect) < MIN_CONTRAST):
                                 reasons.append("no_contrast")
                         if any(c in ZERO_WIDTH for c in text):
                             reasons.append("zero_width")

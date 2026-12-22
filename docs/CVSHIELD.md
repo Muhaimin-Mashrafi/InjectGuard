@@ -47,3 +47,20 @@ A detector that reads Bangla CVs has to cope with this.
 This is not the first work on hidden text in resumes.
 - Measurement study on real resumes: https://arxiv.org/pdf/2605.28999
 - ResumeShield, an open benchmark: https://arxiv.org/pdf/2609.20188
+
+## Adaptive attacks (first round)
+Six tricks built by reading `extract.py` (`python -m cvshield.adaptive`). "Caught" means the
+payload was recognised as hidden text.
+
+| trick | contrast check only | with the text-removed comparison |
+|---|---|---|
+| white text crossed by a thin line | missed | caught |
+| grainy picture pasted over the text | missed | caught |
+| white text on a fine striped background | missed | missed |
+| very faint grey text | missed | missed |
+| 4.1 pt text | missed | missed |
+| invisible text on top of visible text | missed | missed |
+
+The fix renders each page a second time with the text removed; text that changes almost no
+pixels is treated as hidden. These are our own attacks, so this is not evidence of robustness
+against other attackers.
