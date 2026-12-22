@@ -25,9 +25,10 @@ def detect_positive(id2label, override=None):
 
 def make_scorer(name, batch_size=32, max_length=512):
     from transformers import pipeline
+    import torch
     cfg = BASELINES[name]
     clf = pipeline("text-classification", model=cfg["model"], truncation=True,
-                   max_length=max_length, top_k=None)
+                   max_length=max_length, top_k=None, device=0 if torch.cuda.is_available() else -1)
     pos = detect_positive(clf.model.config.id2label, cfg["positive_label"])
     print(f"[{name}] labels={list(clf.model.config.id2label.values())} -> positive = '{pos}'")
 

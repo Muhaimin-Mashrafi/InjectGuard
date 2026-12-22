@@ -34,3 +34,5 @@ InjectGuard on jayavibhav and everything on neuralchemy: not finished yet.
   over: it gives 33% false alarms on short prompts, and after recalibrating on long documents it
   catches only 12%.
 - One dataset for InjectGuard is not enough to say which detector is better.
+- Caveat: InjectGuard reads at most 128 tokens per input, the protectai model 512. The
+  whole-document rows are therefore not a fair comparison.
