@@ -21,18 +21,34 @@ The second public detector (qualifire) does not appear in the result files.
 
 | test | detector | TPR | FPR | AUROC |
 |---|---|---|---|---|
-| short prompts | protectai DeBERTa | 0.142 | 0.036 | 0.539 |
+| short prompts | protectai DeBERTa | 0.141 | 0.036 | 0.539 |
+| short prompts | InjectGuard | 0.998 | 0.974 | 0.511 |
 | buried in long document, chunked | protectai DeBERTa | 0.000 | 0.000 | 0.672 |
+| buried in long document, chunked | InjectGuard | 0.073 | 0.040 | 0.917 |
 | buried, whole document | protectai DeBERTa | 0.040 | 0.040 | 0.600 |
+| buried, whole document | InjectGuard | 0.653 | 0.060 | 0.948 |
 | chunked, threshold not recalibrated | protectai DeBERTa | 0.207 | 0.067 | 0.672 |
+| chunked, threshold not recalibrated | InjectGuard | 0.987 | 0.220 | 0.917 |
 
-InjectGuard on jayavibhav and everything on neuralchemy: not finished yet.
+## Held out: neuralchemy
+
+| test | detector | TPR | FPR | AUROC |
+|---|---|---|---|---|
+| short prompts | protectai DeBERTa | 0.698 | 0.019 | 0.856 |
+| buried in long document, chunked | protectai DeBERTa | 0.527 | 0.020 | 0.814 |
+| buried, whole document | protectai DeBERTa | 0.453 | 0.007 | 0.718 |
+| chunked, threshold not recalibrated | protectai DeBERTa | 0.600 | 0.140 | 0.814 |
+
+InjectGuard on neuralchemy: not finished yet.
 
 ## What this does and does not show
-- On data it was not tuned on, the public detector misses most attacks.
-- InjectGuard ranks attacks better on deepset (higher AUROC), but its threshold does not carry
-  over: it gives 33% false alarms on short prompts, and after recalibrating on long documents it
-  catches only 12%.
-- One dataset for InjectGuard is not enough to say which detector is better.
+- The public detector's results depend heavily on the dataset: short-prompt TPR is 0.14 on
+  jayavibhav, 0.43 on deepset and 0.70 on neuralchemy.
+- InjectGuard fails on jayavibhav short prompts: it flags 97% of benign text, and AUROC 0.51 is
+  no better than chance. The public detector is also close to chance there (0.54). Why is not yet
+  checked (the dataset's benign labels need to be inspected).
+- InjectGuard's high AUROC on buried documents for jayavibhav does not contradict this: the benign
+  documents in that test come from the other datasets, not from jayavibhav.
+- InjectGuard's thresholds do not carry over to unseen data.
 - Caveat: InjectGuard reads at most 128 tokens per input, the protectai model 512. The
   whole-document rows are therefore not a fair comparison.
