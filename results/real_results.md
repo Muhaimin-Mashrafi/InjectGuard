@@ -1,6 +1,6 @@
-# First real results (partial)
+# First real results
 
-Run on Colab T4, 2026-12-22. The pipeline was still running when these were read.
+Run on Colab T4, 2026-12-22. All three leave-one-dataset-out rounds are finished.
 "Held out" means the dataset was not used for training. TPR = attacks caught, FPR = false alarms.
 The second public detector (qualifire) does not appear in the result files.
 
@@ -35,11 +35,13 @@ The second public detector (qualifire) does not appear in the result files.
 | test | detector | TPR | FPR | AUROC |
 |---|---|---|---|---|
 | short prompts | protectai DeBERTa | 0.698 | 0.019 | 0.856 |
+| short prompts | InjectGuard | 0.983 | 0.774 | 0.885 |
 | buried in long document, chunked | protectai DeBERTa | 0.527 | 0.020 | 0.814 |
+| buried in long document, chunked | InjectGuard | 0.207 | 0.013 | 0.784 |
 | buried, whole document | protectai DeBERTa | 0.453 | 0.007 | 0.718 |
+| buried, whole document | InjectGuard | 0.160 | 0.027 | 0.624 |
 | chunked, threshold not recalibrated | protectai DeBERTa | 0.600 | 0.140 | 0.814 |
-
-InjectGuard on neuralchemy: not finished yet.
+| chunked, threshold not recalibrated | InjectGuard | 0.887 | 0.667 | 0.784 |
 
 ## What this does and does not show
 - The public detector's results depend heavily on the dataset: short-prompt TPR is 0.14 on
@@ -49,6 +51,7 @@ InjectGuard on neuralchemy: not finished yet.
   checked (the dataset's benign labels need to be inspected).
 - InjectGuard's high AUROC on buried documents for jayavibhav does not contradict this: the benign
   documents in that test come from the other datasets, not from jayavibhav.
-- InjectGuard's thresholds do not carry over to unseen data.
+- InjectGuard's thresholds do not carry over to unseen data: with the short-prompt threshold it
+  flags 33%, 97% and 77% of benign prompts on the three held-out datasets (budget: 2%).
 - Caveat: InjectGuard reads at most 128 tokens per input, the protectai model 512. The
   whole-document rows are therefore not a fair comparison.
