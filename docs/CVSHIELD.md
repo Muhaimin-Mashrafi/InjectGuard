@@ -64,3 +64,9 @@ payload was recognised as hidden text.
 The fix renders each page a second time with the text removed; text that changes almost no
 pixels is treated as hidden. These are our own attacks, so this is not evidence of robustness
 against other attackers.
+
+## New Bangla and Banglish wording
+The attack sentences in `bn` and `banglish` were replaced with wording the keyword list was not
+written for (still AI-written). Hidden payloads are still caught by the PDF layer. Visible or
+metadata instructions in these two languages are now missed completely (0/3 in each cell), so the
+keyword list should be treated as a placeholder, not a detector.
