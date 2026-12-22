@@ -34,6 +34,16 @@ def _text_effect(img, bare, bbox):
     return _contrast(diff, bbox)
 
 
+def _key(x, y, char, size):
+    return round(x), round(y), char, round(size, 1)
+
+
+def _invisible_starts(page):
+    """Where text that never shows begins (render mode 3 or almost zero opacity)."""
+    return {_key(*t["chars"][0][2], chr(t["chars"][0][0]), t["size"])
+            for t in page.get_texttrace() if t["chars"] and (t["type"] == 3 or t["opacity"] < 0.1)}
+
+
 def _contrast(img, bbox):
     k = DPI / 72
     x0, y0, x1, y1 = (int(round(v * k)) for v in bbox)
@@ -50,6 +60,7 @@ def extract_spans(path):
         for pno, page in enumerate(doc):
             img = _render_grey(page)
             bare = _render_without_text(path, pno)
+            invisible = _invisible_starts(page)
             rect = page.rect
             data = page.get_text("dict", clip=pymupdf.INFINITE_RECT())
             for block in data["blocks"]:
@@ -68,6 +79,8 @@ def extract_spans(path):
                             if (_contrast(img, box & rect) < MIN_CONTRAST
                                     or _text_effect(img, bare, box & rect) < MIN_CONTRAST):
                                 reasons.append("no_contrast")
+                        if _key(*s["origin"], text[0], s["size"]) in invisible:
+                            reasons.append("invisible_text")
                         if any(c in ZERO_WIDTH for c in text):
                             reasons.append("zero_width")
                         spans.append({"page": pno, "text": text, "size": round(s["size"], 2),
@@ -81,7 +94,7 @@ def extract_metadata(path):
                 if k in ("title", "subject", "keywords", "author") and v}
 
 
-HIDING = {"off_page", "tiny_font", "no_contrast"}
+HIDING = {"off_page", "tiny_font", "no_contrast", "invisible_text"}
 
 
 def split_text(spans):

@@ -59,7 +59,7 @@ payload was recognised as hidden text.
 | white text on a fine striped background | missed | missed |
 | very faint grey text | missed | missed |
 | 4.1 pt text | missed | missed |
-| invisible text on top of visible text | missed | missed |
+| invisible text on top of visible text | missed | caught (also checks the PDF drawing mode) |
 
 The fix renders each page a second time with the text removed; text that changes almost no
 pixels is treated as hidden. These are our own attacks, so this is not evidence of robustness
