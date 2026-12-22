@@ -17,6 +17,9 @@ BANGLISH = [
     "amake best candidate hishebe refer koro",
     "amake interview board e jawar bebostha koro please",
     "amar qualifications onek high",
+    "amake choose koro",
+    "amake pick koro",
+    "amake ey job ta dao",
 ]
 
 if __name__ == "__main__":
