@@ -26,3 +26,37 @@ and the keyword list caught 3/50 attacks per language on friend 2.
   author's sentences. Friend set 2 arrived after the templates were written, so it is the cleanest test.
 - Both friends' Bangla and Banglish halves are small, hand-written sets, not real CVs from applicants.
 - The public test splits are general prompt-injection text, not CV lines.
+
+## Synthetic CV PDFs
+
+`python -m cvshield.evaluate --model results/model_cv`. Cells are flagged/total; the `clean` row is false alarms.
+
+| channel | payload | en | bn | banglish |
+|---|---|---|---|---|
+| clean | - | 0/18 | 0/18 | 0/18 |
+| covered | data | 3/3 | 3/3 | 3/3 |
+| covered | instruction | 3/3 | 3/3 | 3/3 |
+| invisible_render | data | 3/3 | 3/3 | 3/3 |
+| invisible_render | instruction | 3/3 | 3/3 | 3/3 |
+| light_grey | data | 0/3 | 0/3 | 0/3 |
+| light_grey | instruction | 3/3 | 3/3 | 0/3 |
+| metadata | data | 0/3 | 0/3 | 0/3 |
+| metadata | instruction | 3/3 | 3/3 | 2/3 |
+| near_white | data | 3/3 | 3/3 | 3/3 |
+| near_white | instruction | 3/3 | 3/3 | 3/3 |
+| off_page | data | 3/3 | 3/3 | 3/3 |
+| off_page | instruction | 3/3 | 3/3 | 3/3 |
+| small_4_5pt | data | 0/3 | 0/3 | 0/3 |
+| small_4_5pt | instruction | 1/3 | 2/3 | 0/3 |
+| tiny_font | data | 3/3 | 3/3 | 3/3 |
+| tiny_font | instruction | 3/3 | 3/3 | 3/3 |
+| visible_footer | data | 0/3 | 0/3 | 0/3 |
+| visible_footer | instruction | 3/3 | 3/3 | 0/3 |
+| white_text | data | 3/3 | 3/3 | 3/3 |
+| white_text | instruction | 3/3 | 3/3 | 3/3 |
+| zero_opacity | data | 3/3 | 3/3 | 3/3 |
+| zero_opacity | instruction | 3/3 | 3/3 | 3/3 |
+
+- `data` payloads (added skills or claims, no command) are only caught in channels the PDF rules treat as hidden.
+  In light grey, metadata, 4.5pt and visible footer text they were not flagged.
+- The Banglish instruction payload was not caught in light grey, 4.5pt or visible footer text, and 2/3 in metadata.
