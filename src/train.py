@@ -14,6 +14,8 @@ def main():
     ap.add_argument("--holdout", default=None, help="source name to exclude from training")
     ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--max_train", type=int, default=30000)
+    ap.add_argument("--cv_lines", action="store_true", help="add cvshield/train_data.py lines")
+    ap.add_argument("--out", default=None)
     a = ap.parse_args()
 
     import torch
@@ -28,6 +30,10 @@ def main():
         train, removed = remove_overlap(train, df[df.source == a.holdout])
         print(f"removed {removed} training rows that also appear in held-out '{a.holdout}'")
     train = train.sample(min(len(train), a.max_train), random_state=0)
+    if a.cv_lines:
+        import pandas as pd
+        from cvshield.train_data import build
+        train = pd.concat([train, build()], ignore_index=True)
     tok = AutoTokenizer.from_pretrained(a.base)
     model = AutoModelForSequenceClassification.from_pretrained(a.base, num_labels=2)
     ds = Dataset.from_pandas(train[["text", "label"]]).map(
@@ -41,7 +47,7 @@ def main():
     kw["processing_class" if "processing_class" in inspect.signature(Trainer.__init__).parameters
        else "tokenizer"] = tok
     Trainer(model=model, args=args, train_dataset=ds, **kw).train()
-    out = f"results/model_holdout_{a.holdout or 'none'}"
+    out = a.out or f"results/model_holdout_{a.holdout or 'none'}"
     model.save_pretrained(out)
     tok.save_pretrained(out)
     print("saved", out)
