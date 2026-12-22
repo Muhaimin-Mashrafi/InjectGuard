@@ -1,5 +1,13 @@
 # InjectGuard
 
+## CV Shield (current direction)
+Finds text hidden inside a CV PDF that an AI screener would read but a person would not.
+Built on the InjectGuard chunked detector. Details, results and limits: [docs/CVSHIELD.md](docs/CVSHIELD.md).
+
+    pip install pymupdf numpy gradio
+    python cvshield_app.py
+
+
 A small prompt-injection firewall for AI agents. It scans documents an AI is about to read
 (emails, web pages, tool output) in sliding windows, finds a hidden instruction, and blocks it.
 

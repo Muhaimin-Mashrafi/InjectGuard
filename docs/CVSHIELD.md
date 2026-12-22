@@ -1,0 +1,49 @@
+# CV Shield
+
+Some applicants hide text in a CV that a person never sees but an AI screener reads.
+CV Shield looks for that text in a PDF and shows it.
+
+## How it works
+1. **PDF layer** (`cvshield/extract.py`): for every text span, render the page and check whether
+   there is visible contrast under it; also flag text smaller than 4 pt, text outside the page
+   and zero-width characters.
+2. **Text layer** (`cvshield/analyze.py`): score hidden text, visible text and metadata for
+   instructions, using the InjectGuard sliding-window scorer. Without a trained model it uses a
+   small keyword list.
+3. **Cleaned text**: only the visible text is kept for the screener.
+
+## Run
+    pip install pymupdf numpy gradio
+    python cvshield_app.py                 # demo
+    python tests/test_cvshield.py          # tests
+    pip install playwright && playwright install chromium
+    python -m cvshield.evaluate            # synthetic evaluation
+
+## First results (synthetic CVs, keyword fallback)
+See `results/cvshield_keyword.md`. Read them with these limits in mind:
+
+- The hiding tricks that are caught are the ones the rules were written for. This shows the code
+  works, not how often real attacks would be caught.
+- The keyword list was written next to the test payloads, so the "instruction" numbers for
+  visible text and metadata say nothing about a real classifier.
+- What slips through: hidden keywords (no command) in light grey, 4.5 pt, visible footer text or
+  metadata; and some Banglish instructions.
+- No false alarms on the clean synthetic CVs, which all come from one simple template. Real CV
+  layouts still need to be tested.
+
+## Bangla finding
+Text extraction from Bangla PDFs depends on the program that made the PDF. In our test, PDFs from
+Chromium and LibreOffice gave the text back correctly for a sample sentence, a PDF made with
+PyMuPDF's HTML writer came out badly garbled, and Chromium itself sometimes added a vowel sign.
+A detector that reads Bangla CVs has to cope with this.
+
+## Next
+- Real clean CVs (public resume datasets, check licences) to measure false alarms.
+- Native-speaker Bangla and Banglish payloads. The current ones were drafted by an AI assistant.
+- Trained classifier in place of the keyword list, compared with public detectors.
+- Measure whether an LLM screener is actually fooled, with and without cleaning.
+
+## Related work
+This is not the first work on hidden text in resumes.
+- Measurement study on real resumes: https://arxiv.org/pdf/2605.28999
+- ResumeShield, an open benchmark: https://arxiv.org/pdf/2609.20188
