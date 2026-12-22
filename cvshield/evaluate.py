@@ -39,6 +39,7 @@ if __name__ == "__main__":
     os.makedirs("results", exist_ok=True)
     name = "model" if a.model else "keyword"
     with open(f"results/cvshield_{name}.md", "w", encoding="utf-8") as f:
-        f.write(f"# CV Shield on synthetic CVs ({name} text scorer)\n\nCells are flagged/total. "
+        used = a.model or "keyword list"
+        f.write(f"# CV Shield on synthetic CVs ({name} text scorer: {used})\n\nCells are flagged/total. "
                 "Rows named `clean` are false alarms.\n\n" + t + "\n")
     print(t)
