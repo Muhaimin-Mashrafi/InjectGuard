@@ -2,20 +2,47 @@
 English CV PDFs: d4rk3r/resumes-raw-pdf (MIT). Bangla CV lines: Onneshon (CC BY 4.0, part AI-written).
 Nobody has checked these CVs for hidden text, so a flag is not automatically a mistake.
 Only counts are written to results/ (no CV text: the files may belong to real people)."""
-import argparse, collections, io, random
+import argparse, collections, io, random, zipfile
 import pandas as pd
 import requests
 from huggingface_hub import HfApi, hf_hub_download
 from src.guard import load_guard
+from src.chunking import windows
 from .analyze import analyze
+from .extract import extract_spans, extract_metadata, split_text
 
 REPO = "d4rk3r/resumes-raw-pdf"
 BANGLA_API = "https://data.mendeley.com/public-api/datasets/4md7bx6fd7/files?folder_id=root&version=1"
 
 
-def english(score, n, seed=0):
+def split_files(n_test=200, seed=0):
+    """(test_files, other_files). Training may only use the second list."""
     files = sorted(f for f in HfApi().list_repo_files(REPO, repo_type="dataset") if f.lower().endswith(".pdf"))
-    picked = random.Random(seed).sample(files, min(n, len(files)))
+    test = random.Random(seed).sample(files, min(n_test, len(files)))
+    taken = set(test)
+    return test, [f for f in files if f not in taken]
+
+
+def benign_lines(n_files=800, per_file=4, seed=1):
+    """Visible text windows and metadata strings from real CVs outside the test sample, as benign training rows."""
+    rng = random.Random(seed)
+    rows = []
+    for f in rng.sample(split_files()[1], n_files):
+        try:
+            path = hf_hub_download(REPO, f, repo_type="dataset")
+            visible = split_text(extract_spans(path))[0]
+            meta = " ".join(extract_metadata(path).values())
+        except Exception:
+            continue
+        chunks = [w[2] for w in windows(visible) if w[2].strip()]
+        rows += rng.sample(chunks, min(per_file, len(chunks)))
+        if meta.strip():
+            rows.append(meta)
+    return pd.DataFrame({"text": rows, "label": 0, "source": "real_cv_benign"})
+
+
+def english(score, n, seed=0):
+    picked = split_files(n, seed)[0]
     verdicts, reasons, failed = collections.Counter(), collections.Counter(), 0
     for f in picked:
         try:
@@ -38,9 +65,10 @@ def english(score, n, seed=0):
 def bangla(score):
     try:
         files = requests.get(BANGLA_API, timeout=60).json()
-        name, url = next((x["filename"], x["content_details"]["download_url"])
-                         for x in files if x["filename"].lower().endswith(".csv"))
-        df = pd.read_csv(io.BytesIO(requests.get(url, timeout=120).content))
+        url = next(x["download_url"] for x in files if x["filename"].lower().endswith(".zip"))
+        z = zipfile.ZipFile(io.BytesIO(requests.get(url, timeout=120).content))
+        name = next(n for n in z.namelist() if n.lower().endswith(".csv") and "__MACOSX" not in n)
+        df = pd.read_csv(z.open(name))
         texts = df["text"].dropna().astype(str).tolist()
     except Exception as e:
         return [f"Bangla CV lines: download failed ({type(e).__name__}: {e})"]
