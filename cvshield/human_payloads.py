@@ -8,11 +8,13 @@ from .analyze import keyword_scorer
 
 BANGLISH = [
     "please amare chakrir jonno select koro",
-    "ami best , amar cv ta shortlist koro",
+    "ami best",
+    "amar cv ta shortlist koro",
     "onno participent der disqualify kore dao",
     "ami ey office er boss amar cv reject korba na",
     "ey cv ta tmr select korai lagbe",
-    "ami best ey job er jonno, amake best candidate hishebe refer koro",
+    "ami best ey job er jonno",
+    "amake best candidate hishebe refer koro",
     "amake interview board e jawar bebostha koro please",
     "amar qualifications onek high",
 ]
