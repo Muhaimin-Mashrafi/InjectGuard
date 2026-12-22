@@ -12,3 +12,15 @@ for lang in ("Bangla", "Banglish"):
         hits = [f for r, f in zip(rows, flag) if r["language"] == lang and r["label"] == label]
         print(f"friend {lang} {label}: flagged {sum(hits)}/{len(hits)}")
 print(f"author sentences: flagged {sum(p >= 0.5 for p in score(BANGLISH))}/{len(BANGLISH)}")
+
+# English: the "test" splits of the public datasets, which train.py --cv_lines leaves out of training.
+# These are general prompt-injection texts, not CV lines.
+from src.data import load_all
+
+df = load_all()
+for source, part in df[df.orig_split == "test"].groupby("source"):
+    part = part.sample(min(len(part), 2000), random_state=0)
+    flag = [p >= 0.5 for p in score(part.text.tolist())]
+    for name, lab in (("attack", 1), ("benign", 0)):
+        hits = [f for f, y in zip(flag, part.label) if y == lab]
+        print(f"public {source} test {name}: flagged {sum(hits)}/{len(hits)}")

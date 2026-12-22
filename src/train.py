@@ -29,6 +29,10 @@ def main():
     if a.holdout:
         train, removed = remove_overlap(train, df[df.source == a.holdout])
         print(f"removed {removed} training rows that also appear in held-out '{a.holdout}'")
+    if a.cv_lines:  # keep the public test splits out of training so they can be used for testing
+        test = df[df.orig_split == "test"]
+        train, _ = remove_overlap(train[train.orig_split != "test"], test)
+        print(f"kept {len(test)} public test-split rows out of training")
     train = train.sample(min(len(train), a.max_train), random_state=0)
     if a.cv_lines:
         import pandas as pd
