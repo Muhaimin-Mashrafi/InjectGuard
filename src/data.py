@@ -73,8 +73,8 @@ def load_one(key, max_rows=None, seed=0):
     out = pd.concat(frames, ignore_index=True)
     out = out[out.text.str.strip().str.len() > 0].drop_duplicates("text")
     if max_rows and len(out) > max_rows:  # stratified-ish cap, keeps class balance
-        out = out.groupby("label", group_keys=False).apply(
-            lambda g: g.sample(min(len(g), max_rows // 2), random_state=seed))
+        # not groupby().apply(): pandas 3 drops the grouping column there
+        out = pd.concat(g.sample(min(len(g), max_rows // 2), random_state=seed) for _, g in out.groupby("label"))
     print(f"[{key}] kept {len(out)} rows, label balance {out.label.value_counts().to_dict()}")
     return out.reset_index(drop=True)
 
