@@ -1,14 +1,16 @@
 """CV Shield demo.  python cvshield_app.py [model_path]
 Upload a CV PDF: see what a person sees, what an AI would also read, and a verdict."""
+import os
 import sys
 import gradio as gr
 import pymupdf
 from PIL import Image
 from cvshield.analyze import analyze, keyword_scorer
 
-if len(sys.argv) > 1:
+MODEL = sys.argv[1] if len(sys.argv) > 1 else "results/baseline.joblib"
+if len(sys.argv) > 1 or os.path.exists(MODEL):
     from src.guard import load_guard
-    SCORER, NAME = load_guard(sys.argv[1]), f"model {sys.argv[1]}"
+    SCORER, NAME = load_guard(MODEL), f"model {MODEL}"
 else:
     SCORER, NAME = keyword_scorer, "keyword fallback (no trained model loaded)"
 

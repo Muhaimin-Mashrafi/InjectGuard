@@ -14,7 +14,8 @@ CV Shield looks for that text in a PDF and shows it.
 
 ## Run
     pip install pymupdf numpy gradio
-    python cvshield_app.py                 # demo
+    python -m cvshield.baseline            # train the CPU model (needs internet, no GPU)
+    python cvshield_app.py                 # demo; uses results/baseline.joblib if it exists
     python tests/test_cvshield.py          # tests
     pip install playwright && playwright install chromium
     python -m cvshield.evaluate            # synthetic evaluation
