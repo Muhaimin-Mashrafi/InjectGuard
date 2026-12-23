@@ -46,4 +46,4 @@ with gr.Blocks(title="CV Shield") as demo:
     f.change(check, f, [img, v, h, vis])
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(inbrowser=True)

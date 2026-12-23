@@ -1,6 +1,11 @@
 @echo off
 cd /d "%~dp0"
-if not exist .venv python -m venv .venv || goto :fail
+set PYTHONUTF8=1
+set PYTHONUNBUFFERED=1
+set PY=python
+if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" set PY="%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
+if not exist results mkdir results
+if not exist .venv %PY% -m venv .venv || goto :fail
 call .venv\Scripts\activate.bat
 pip install -q -r requirements-demo.txt || goto :fail
 if not exist results\baseline.joblib (
