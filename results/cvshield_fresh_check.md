@@ -16,4 +16,4 @@ in light grey or 4.5 pt, get the note but not a warning verdict.
 
 Nobody checked the flagged CVs by hand, so "not OK" here means "flagged", not "proven false alarm".
 
-Bangla CV lines: not tested. The download was refused (HTTP 403).
+Bangla CV lines were not tested in this run. Later tests: cvshield_model_cv3.md.

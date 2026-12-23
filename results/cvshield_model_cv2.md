@@ -26,5 +26,5 @@
 | hidden content | 2 | 12 |
 
 Caveats: these 200 CVs are the ones used to find the false-alarm problem, and the icon/bullet hidden-text rule
-was added between the two runs, so this is not a clean before/after. A never-used sample has not been run for
-this model. Nobody checked the flagged CVs by hand. Bangla CV lines were not tested (download failed).
+was added between the two runs, so this is not a clean before/after. For a never-used sample see
+cvshield_fresh_check.md. Nobody checked the flagged CVs by hand. For Bangla CV lines see cvshield_model_cv3.md.

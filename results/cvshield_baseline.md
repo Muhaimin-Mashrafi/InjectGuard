@@ -31,8 +31,8 @@ Nobody checked these CVs by hand, so a flag is not necessarily a mistake (severa
 | public neuralchemy test | 525/552, 23/390 | 524/552, 21/390 |
 
 For comparison, xlm-roberta with CV lines (results/cvshield_model_xlmr_cvlines.md) caught more on friend 2
-(47/50 and 46/50) but left only 36 of the first 200 real CVs OK. It has not yet been retrained with real CV text
-(no free GPU on 2026-12-23).
+(47/50 and 46/50) but left only 36 of the first 200 real CVs OK. It was later retrained with real CV text
+(results/cvshield_model_cv2.md).
 
 ## Synthetic CV PDFs (with real CVs)
 Clean false alarms 0/18 in en, bn and banglish. Hidden channels caught by the PDF rules: 3/3.
@@ -40,4 +40,4 @@ Missed: light grey, 4.5 pt and visible footer text (both instructions and skill 
 The transformer model caught several of those instructions; this baseline does not.
 
 ## Not done
-Bangla CV lines (Onneshon, Mendeley): the download from Colab failed, so they were not tested.
+Bangla CV lines were not tested in this run. Later tests: results/cvshield_model_cv3.md.
