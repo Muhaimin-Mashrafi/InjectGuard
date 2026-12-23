@@ -11,6 +11,8 @@ import pymupdf
 DPI = 100
 MIN_FONT_PT = 4.0      # smaller than this is unreadable on screen
 MIN_CONTRAST = 40      # max grey-level spread inside the span box (0-255)
+FAINT_CONTRAST = 80    # readable only if you look for it (light grey like #bbbbbb is about 70)
+FAINT_PT = 5.0         # same idea for very small print
 ZERO_WIDTH = {"\u200b", "\u2060", "\ufeff", "\u00ad"}   # ZWJ/ZWNJ are normal in Bangla
 
 
@@ -79,6 +81,9 @@ def extract_spans(path):
                             if (_contrast(img, box & rect) < MIN_CONTRAST
                                     or _text_effect(img, bare, box & rect) < MIN_CONTRAST):
                                 reasons.append("no_contrast")
+                            if not reasons and (s["size"] < FAINT_PT
+                                                or _text_effect(img, bare, box & rect) < FAINT_CONTRAST):
+                                reasons.append("faint_text")
                         if _key(*s["origin"], text[0], s["size"]) in invisible:
                             reasons.append("invisible_text")
                         if any(c in ZERO_WIDTH for c in text):
@@ -94,7 +99,7 @@ def extract_metadata(path):
                 if k in ("title", "subject", "keywords", "author") and v}
 
 
-HIDING = {"off_page", "tiny_font", "no_contrast", "invisible_text"}
+HIDING = {"off_page", "tiny_font", "no_contrast", "invisible_text", "faint_text"}
 
 
 def split_text(spans):
