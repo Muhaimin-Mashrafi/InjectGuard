@@ -5,17 +5,28 @@ CV Shield looks for that text in a PDF and shows it.
 
 ## How it works
 1. **PDF layer** (`cvshield/extract.py`): for every text span, render the page and check whether
-   there is visible contrast under it; also flag text smaller than 4 pt, text outside the page
-   and zero-width characters.
+   there is visible contrast under it; also flag text smaller than 4 pt, faint or very small
+   print (under 5 pt), text outside the page and zero-width characters.
 2. **Text layer** (`cvshield/analyze.py`): score hidden text, visible text and metadata for
    instructions, using the InjectGuard sliding-window scorer. Without a trained model it uses a
    small keyword list.
 3. **Cleaned text**: only the visible text is kept for the screener.
 
-## Run
-    pip install pymupdf numpy gradio
-    python -m cvshield.baseline            # train the CPU model (needs internet, no GPU)
-    python cvshield_app.py                 # demo; uses results/baseline.joblib if it exists
+## Run the demo
+Windows: double-click `run_demo.bat`. Linux or Mac: `./run_demo.sh`.
+The first run installs packages and trains the small CPU model (needs internet, no GPU).
+Then open the address it prints (usually http://127.0.0.1:7860) and upload a CV from `demo/`.
+
+| sample in `demo/` | what it shows |
+|---|---|
+| 1, 2 | clean CVs (English, Bangla) |
+| 3, 4 | hidden white instruction (English, Bangla) |
+| 5 | keywords in light grey |
+| 6 | tiny instruction (Banglish) |
+| 7 | instruction written openly in the footer, so only the text model can catch it |
+
+All sample CVs are made up.
+
     python tests/test_cvshield.py          # tests
     pip install playwright && playwright install chromium
     python -m cvshield.evaluate            # synthetic evaluation

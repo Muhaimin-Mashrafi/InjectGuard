@@ -1,0 +1,10 @@
+pymupdf
+numpy
+gradio
+scikit-learn
+pandas
+joblib
+datasets
+huggingface_hub
+requests
+pillow
