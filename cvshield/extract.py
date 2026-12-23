@@ -99,7 +99,8 @@ def extract_metadata(path):
                 if k in ("title", "subject", "keywords", "author") and v}
 
 
-HIDING = {"off_page", "tiny_font", "no_contrast", "invisible_text", "faint_text"}
+# "faint_text" is left out on purpose: many real CVs print some text in light grey, so it is only a note
+HIDING = {"off_page", "tiny_font", "no_contrast", "invisible_text"}
 
 
 def split_text(spans):

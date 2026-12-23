@@ -37,4 +37,5 @@ def analyze(path, scorer=None, threshold=0.5):
     else:
         verdict = "OK"
     return {"verdict": verdict, "reasons": reasons, "hidden_text": hidden, "visible_text": visible,
+            "faint_text": " ".join(s["text"] for s in spans if "faint_text" in s["reasons"]),
             "scores": scores, "spans": spans}
