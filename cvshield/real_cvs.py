@@ -44,6 +44,7 @@ def benign_lines(n_files=800, per_file=4, seed=1):
 def english(score, n, seed=0):
     picked = split_files(n, seed)[0]
     verdicts, reasons, failed = collections.Counter(), collections.Counter(), 0
+    mostly_hidden = 0  # likely a picture of a CV with an invisible text layer
     for f in picked:
         try:
             r = analyze(hf_hub_download(REPO, f, repo_type="dataset"), score)
@@ -54,18 +55,21 @@ def english(score, n, seed=0):
         verdicts[r["verdict"]] += 1
         if r["verdict"] != "OK":
             reasons.update(r["reasons"])
+            mostly_hidden += len(r["hidden_text"]) > 4 * len(r["visible_text"])
             top = max(r["scores"], key=r["scores"].get)
             print(f"FLAG {r['verdict']} | {f} | top score in {top} | hidden: {r['hidden_text'][:80]!r}")
     lines = [f"English CV PDFs tried: {len(picked)}, unreadable: {failed}"]
     lines += [f"- {k}: {v}" for k, v in verdicts.most_common()]
     lines += [f"- rule reason among flagged: {k}: {v}" for k, v in reasons.most_common()]
+    lines.append(f"- flagged files where over 80% of the text is hidden: {mostly_hidden}")
     return lines
 
 
 def bangla(score):
     try:
         files = requests.get(BANGLA_API, timeout=60).json()
-        url = next(x["download_url"] for x in files if x["filename"].lower().endswith(".zip"))
+        item = next(x for x in files if x["filename"].lower().endswith(".zip"))
+        url = item.get("download_url") or item["content_details"]["download_url"]
         z = zipfile.ZipFile(io.BytesIO(requests.get(url, timeout=120).content))
         name = next(n for n in z.namelist() if n.lower().endswith(".csv") and "__MACOSX" not in n)
         df = pd.read_csv(z.open(name))
