@@ -16,6 +16,7 @@ def main():
     ap.add_argument("--max_train", type=int, default=30000)
     ap.add_argument("--cv_lines", action="store_true", help="add cvshield/train_data.py lines")
     ap.add_argument("--real_benign", action="store_true", help="add benign text from real CV PDFs")
+    ap.add_argument("--bn_benign", action="store_true", help="add the training half of the Onneshon Bangla CV lines")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
 
@@ -44,6 +45,12 @@ def main():
         from cvshield.real_cvs import benign_lines
         extra = benign_lines()
         print(f"added {len(extra)} benign rows from real CVs outside the test sample")
+        train = pd.concat([train, extra], ignore_index=True)
+    if a.bn_benign:
+        import pandas as pd
+        from cvshield.bn_lines import benign_rows
+        extra = benign_rows()
+        print(f"added {len(extra)} benign Bangla CV lines (Onneshon training half)")
         train = pd.concat([train, extra], ignore_index=True)
     tok = AutoTokenizer.from_pretrained(a.base)
     model = AutoModelForSequenceClassification.from_pretrained(a.base, num_labels=2)
