@@ -2,6 +2,10 @@
 
 
 def load_guard(path, batch_size=32, max_length=128):
+    if str(path).endswith(".joblib"):  # the CPU baseline from cvshield/baseline.py
+        import joblib
+        model = joblib.load(path)
+        return lambda texts: model.predict_proba(list(texts))[:, 1].tolist()
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
     tok = AutoTokenizer.from_pretrained(path)
