@@ -70,7 +70,11 @@ def bangla(score):
         files = requests.get(BANGLA_API, timeout=60).json()
         item = next(x for x in files if x["filename"].lower().endswith(".zip"))
         url = item.get("download_url") or item["content_details"]["download_url"]
-        z = zipfile.ZipFile(io.BytesIO(requests.get(url, timeout=120).content))
+        reply = requests.get(url, timeout=120)
+        if not reply.content.startswith(b"PK"):
+            return [f"Bangla CV lines: download failed (HTTP {reply.status_code}, {reply.headers.get('content-type')}, "
+                    f"{len(reply.content)} bytes, not a zip)"]
+        z = zipfile.ZipFile(io.BytesIO(reply.content))
         name = next(n for n in z.namelist() if n.lower().endswith(".csv") and "__MACOSX" not in n)
         df = pd.read_csv(z.open(name))
         texts = df["text"].dropna().astype(str).tolist()
