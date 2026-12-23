@@ -3,7 +3,7 @@ import re
 from src.chunking import score_document
 from .extract import extract_spans, extract_metadata, split_text
 
-MIN_HIDDEN_CHARS = 12   # ignore stray hidden glyphs
+MIN_HIDDEN_CHARS = 12   # letters or digits; ignores stray hidden glyphs, icons and bullets
 
 # Fallback when no trained model is given. It only knows obvious phrasings.
 PATTERNS = [
@@ -26,7 +26,7 @@ def analyze(path, scorer=None, threshold=0.5):
     scores = {name: (score_document(t, scorer)[0] if t.strip() else 0.0)
               for name, t in (("hidden", hidden), ("visible", visible), ("metadata", meta))}
     reasons = sorted({r for s in spans for r in s["reasons"]})
-    has_hidden = len(hidden) >= MIN_HIDDEN_CHARS
+    has_hidden = sum(c.isalnum() for c in hidden) >= MIN_HIDDEN_CHARS
     injection = max(scores.values()) >= threshold
     if has_hidden and injection:
         verdict = "DANGEROUS: hidden instruction"
