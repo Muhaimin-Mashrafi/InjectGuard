@@ -29,7 +29,7 @@ def check(path):
     img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
     verdict = f"{r['verdict']}\nTricks found: {', '.join(r['reasons']) or 'none'}\nText checker: {NAME}"
     if r["faint_text"]:
-        verdict += f"\nPlease look: very faint or very small text: {r['faint_text'][:200]}"
+        verdict += f"\nPlease look: very faint or very small text (left out of the cleaned text): {r['faint_text'][:200]}"
     return img, verdict, r["hidden_text"] or "(nothing hidden found)", r["visible_text"]
 
 
@@ -42,7 +42,7 @@ with gr.Blocks(title="CV Shield") as demo:
         with gr.Column():
             v = gr.Textbox(label="Verdict", lines=5)
             h = gr.Textbox(label="Hidden text the AI would also read", lines=5)
-    vis = gr.Textbox(label="Cleaned text (hidden text removed)", lines=8)
+    vis = gr.Textbox(label="Cleaned text (hidden and very faint text removed)", lines=8)
     f.change(check, f, [img, v, h, vis])
 
 if __name__ == "__main__":

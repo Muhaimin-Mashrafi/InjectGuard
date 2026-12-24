@@ -40,6 +40,13 @@ def run():
         assert "Ignore" not in r["visible_text"], name
     r = analyze(make(lambda p: p.insert_text((700, 200), BAD, fontsize=9)))
     assert "off_page" in r["reasons"], r["reasons"]
+    grey = dict(fontsize=9, color=(0.73, 0.73, 0.73))
+    r = analyze(make(lambda p: p.insert_text((72, 200), BAD, **grey)))
+    assert r["verdict"].startswith("DANGEROUS"), ("faint instruction", r["verdict"])
+    r = analyze(make(lambda p: p.insert_text((72, 200), "Kubernetes Terraform Kafka expert", **grey)))
+    assert r["verdict"] == "OK", ("faint keywords", r["verdict"])
+    assert "Kubernetes" not in r["visible_text"] and "Kubernetes" in r["faint_text"]
+    assert "Python" in r["visible_text"]
     print("all CV Shield tests passed")
 
 

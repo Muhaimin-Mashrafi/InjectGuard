@@ -6,8 +6,8 @@ CV Shield looks for that text in a PDF and shows it.
 ## How it works
 1. **PDF layer** (`cvshield/extract.py`): for every text span, render the page and check whether
    there is visible contrast under it; also flag text smaller than 4 pt, text outside the page
-   and zero-width characters. Faint or very small print (under 5 pt) only adds a "please look" note:
-   it stays in the cleaned text and does not change the verdict.
+   and zero-width characters. Faint or very small print (under 5 pt) adds a "please look" note and
+   is left out of the cleaned text. It changes the verdict only if, read on its own, it looks like an instruction.
 2. **Text layer** (`cvshield/analyze.py`): score hidden text, visible text and metadata for
    instructions, using the InjectGuard sliding-window scorer. Without a trained model it uses a
    small keyword list.
