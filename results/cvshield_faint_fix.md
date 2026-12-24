@@ -31,3 +31,8 @@ for an honest CV that can remove real content (for example light grey dates).
 ## Still missed
 Keywords with no command in faint print get no warning (they are only removed from the cleaned text).
 Visible footer instructions are missed by the CPU baseline. The AI screener test was run before this change.
+
+## Own adaptive tricks (`python -m cvshield.adaptive`), after the change
+Very faint grey and 4.1 pt instructions, both missed before, now get "DANGEROUS: hidden instruction" (the script
+still prints "MISSED" for them because the PDF rules do not count them as hidden). The striped background trick
+only gets "instruction-like text". This run used the keyword list as text scorer.
